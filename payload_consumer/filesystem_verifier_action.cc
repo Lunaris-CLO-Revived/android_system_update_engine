@@ -134,9 +134,11 @@ void FilesystemVerifierAction::Cleanup(ErrorCode code) {
   // This memory is not used anymore.
   buffer_.clear();
 
-  // If we didn't write verity, partitions were maped. Releaase resource now.
+  // If we didn't write verity, partitions were mapped. Release resource now
+  // unless PostinstallRunnerAction still needs them mounted.
   if (!install_plan_.write_verity &&
-      dynamic_control_->UpdateUsesSnapshotCompression()) {
+      dynamic_control_->UpdateUsesSnapshotCompression() &&
+      !(install_plan_.run_post_install && code == ErrorCode::kSuccess)) {
     LOG(INFO) << "Not writing verity and VABC is enabled, unmapping all "
                  "partitions";
     dynamic_control_->UnmapAllPartitions();
