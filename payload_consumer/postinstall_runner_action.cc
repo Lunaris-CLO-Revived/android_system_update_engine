@@ -142,10 +142,14 @@ void PostinstallRunnerAction::PerformAction() {
   total_weight_ = 0;
   for (size_t i = 0; i < install_plan_.partitions.size(); ++i) {
     auto& partition = install_plan_.partitions[i];
-    if (!install_plan_.run_post_install && partition.postinstall_optional) {
+    if ((!install_plan_.run_post_install || constants::kIsRecovery) &&
+        partition.postinstall_optional) {
       partition.run_postinstall = false;
+      partition.postinstall_path.clear();
       LOG(INFO) << "Skipping optional post-install for partition "
-                << partition.name << " according to install plan.";
+                << partition.name
+                << (constants::kIsRecovery ? " in recovery."
+                                           : " according to install plan.");
     }
 
     // TODO(deymo): This code sets the weight to all the postinstall commands,
